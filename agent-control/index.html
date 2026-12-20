@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Agent Control: a desk display for Claude Code</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content="An open-source 7-inch touchscreen that shows every Claude Code session on your machines, which ones are working and which are waiting for you. Plus a 3D-printed desk case for it." />
+        <meta property="og:title" content="Agent Control: a desk display for Claude Code" />
+        <meta property="og:description" content="An open-source 7-inch touchscreen that shows every Claude Code session on your machines, which ones are working and which are waiting for you." />
+        <meta property="og:image" content="https://chrisbeach.co.uk/agent-control/img/desk-case.jpg" />
+        <link rel="stylesheet" type="text/css" href="../stylesheet.css" />
+        <style>
+            .post header {
+                background-color: #666;
+                color: #eee;
+                font-size: 16pt;
+                padding: 30px 20px;
+            }
+            .post header a {
+                color: #fff;
+                text-decoration: underline;
+                text-underline-offset: 3px;
+            }
+            .post header a:hover {
+                color: #cde;
+            }
+            .post main {
+                max-width: 760px;
+                margin: 0 auto;
+                padding: 20px 16px 40px;
+                color: #555;
+                font-size: 13pt;
+                line-height: 1.6;
+            }
+            .post h1 {
+                font-weight: 300;
+                line-height: 1.25;
+                margin-bottom: 4px;
+            }
+            .post .date {
+                font-size: 11pt;
+                color: #888;
+                margin-top: 0;
+            }
+            .post h2 {
+                font-weight: 300;
+                border-bottom: 1px solid #ddd;
+                padding-bottom: 8px;
+                margin-top: 40px;
+            }
+            .post figure {
+                margin: 20px 0;
+            }
+            .post figure img {
+                display: block;
+                width: 100%;
+                height: auto;
+                border: 1px solid #ddd;
+            }
+            .post figcaption,
+            .post .small {
+                font-size: 11pt;
+                line-height: 1.5;
+                margin-top: 6px;
+            }
+            .post pre {
+                background-color: #f4f4f4;
+                border: 1px solid #ddd;
+                padding: 12px;
+                overflow-x: auto;
+                font-size: 11pt;
+            }
+        </style>
+    </head>
+    <body class="post">
+        <header>
+            <a href="https://chrisbeach.co.uk/">Chris Beach</a>
+        </header>
+        <main>
+            <h1>Agent Control: a desk display for my Claude Code sessions</h1>
+            <p class="date">20 December 2026</p>
+
+            <p>In case anyone reads this on Hacker News: yes, I know. A man with too many AI agents
+                built a gadget to keep track of his AI agents, and got the agents to build it.
+                I'm aware of how that sounds.</p>
+
+            <figure>
+                <img src="img/calm.gif" width="800" height="480"
+                     alt="Agent Control: two sessions working, three done, one idle" />
+                <figcaption>Two sessions working, three done, one idle. (Made-up machines and titles; my real ones are far less tidy.)</figcaption>
+            </figure>
+
+            <h2>The problem</h2>
+            <p>On a typical evening I have Claude Code running in a pile of terminals spread over a few
+                machines. One is refactoring something, one is designing a 3D-printed part, one is writing
+                a blog post (hello).</p>
+            <p>And at least one of them has been sat there for ages, politely waiting for me to answer
+                a yes/no question, whilst I assumed it was busy.</p>
+            <p>Alt-tabbing through every terminal to find the one that wants me is a poor use of a human.
+                So I gave them a screen.</p>
+
+            <h2>What it does</h2>
+            <p>It's a 7-inch touchscreen next to my keyboard that lists every Claude Code session on every
+                machine, with its state, how long it's been in that state, and how many tokens it has eaten.</p>
+            <p>When a session needs input it jumps to the top and the whole frame turns amber. Tap it and
+                its terminal window comes to the front. Tap <b>+</b> and a new session opens.</p>
+
+            <figure>
+                <img src="img/mixed.gif" width="800" height="480" loading="lazy"
+                     alt="A session needs input: its pill pulses and the frame turns amber" />
+                <figcaption>Somebody wants something. Red alert, or amber alert at least.</figcaption>
+            </figure>
+
+            <p>My favourite bit: under each finished session is a one-line note of what's left for me to do,
+                written by Claude Haiku. So a cheap model reads what the expensive model did, and tells me
+                what my chores are. I appear to have become middle management.</p>
+            <p>It's styled after LCARS, the computer interface from Star Trek: The Next Generation. Obviously.
+                If a computer is going to boss me around, it may as well look like it belongs on the Enterprise.</p>
+
+            <figure>
+                <img src="img/tap.gif" width="800" height="480" loading="lazy"
+                     alt="A row is tapped: it is highlighted, says OPENING, then that the window was raised" />
+                <figcaption>Tap a row and that session's terminal is raised on the desktop.</figcaption>
+            </figure>
+
+            <h2>How it works</h2>
+            <p>The screen is a <a href="https://link.amazon/B098TS2q7">Waveshare ESP32-S3-Touch-LCD-7</a>,
+                a cheap 7-inch touch board with Wi-Fi.
+                A small Python hub on an always-on machine runs <code>claude agents --json</code> on each
+                of your machines every 3 seconds (over SSH, so nothing gets installed on the others) and
+                long-polls the results to the board. The firmware is ESP-IDF and LVGL.</p>
+            <p>Firmware updates go over Wi-Fi, and if a new build can't reach the hub within 10 minutes the
+                board rolls itself back. That's the sort of feature you only appreciate once you've had to
+                go and find a USB-C cable.</p>
+            <p>Setting one up is a clone and a script:</p>
+            <pre>git clone https://github.com/chrisbeach/claude-agent-control.git ~/claude-agent-control
+~/claude-agent-control/install.sh</pre>
+            <p>It asks which machines to show and for your Wi-Fi details, sets up the hub as a service and
+                flashes the board. No toolchain? There's a
+                <a href="https://chrisbeach.github.io/claude-agent-control/flash/">browser flasher</a> too
+                (Chrome or Edge).</p>
+            <p>The code is on GitHub under Apache 2.0:
+                <a href="https://github.com/chrisbeach/claude-agent-control">github.com/chrisbeach/claude-agent-control</a>.</p>
+
+            <h2>Who actually wrote it</h2>
+            <p>In the spirit of full disclosure: of the 90 commits in the repo, 89 are co-authored by Claude.</p>
+            <p>The other one is mine. It adds the words "(not the Waveshare)" to the README, after the line
+                telling you to run the hub on an always-on machine. I'd like to think it was the most important
+                commit in the project.</p>
+            <p>So Claude built the dashboard I use to nag Claude. I'm not sure whether that's dogfooding or a
+                union matter.</p>
+
+            <h2>The case</h2>
+            <p>A bare circuit board propped against a monitor looks like the bomb in an action film, so it
+                needed a case. I designed a two-piece desk stand for it: PETG, flush glass, the cable hidden,
+                no screws between the pieces, and a translucent rim that the optional LED strips glow through
+                in the session colours.</p>
+
+            <figure>
+                <img src="img/desk-case.jpg" width="1200" height="630" loading="lazy"
+                     alt="The WS7-D1 desk stand case, empty, on its stand" />
+                <figcaption>The WS7-D1 desk stand. Screen not included, as the listing keeps reminding people.</figcaption>
+            </figure>
+
+            <p>"Designed" is doing some heavy lifting there. Claude drafted it in code and printed nothing;
+                I printed everything and complained. The stand that went into production is experiment
+                number 93. Somewhere along the way one of them was ruined by a spool tangle, which is the
+                3D-printing equivalent of the dog eating your homework.</p>
+            <p>If you'd rather not go through 93 experiments yourself, you can buy one from
+                <a href="https://fabavista.com/p/desk-stand-case-waveshare-esp32-s3-touch-lcd-7">Fabavista</a>,
+                my 3D-printing studio, for &pound;30. It ships within the UK, and to the USA and Canada.
+                There's also a
+                <a href="https://fabavista.com/p/wall-mount-case-waveshare-esp32-s3-touch-lcd-7">wall-mount case</a>
+                if your desk is already full of screens.</p>
+            <p>And if you have your own printer, fine. I'm sure it'll only take you 92 attempts :-)</p>
+
+            <h2>So</h2>
+            <p>If you run more than a couple of Claude Code sessions at once, how do you keep track of them?
+                I'd genuinely like to know if there's a better answer than a Star Trek prop on my desk.</p>
+
+            <p class="small">The Waveshare link above is an Amazon affiliate link: as an Amazon Associate I earn
+                from qualifying purchases. LCARS is the fictional computer interface of Star Trek; Agent Control
+                is a fan-style homage, not affiliated with or endorsed by its owners.</p>
+        </main>
+    </body>
+</html>
