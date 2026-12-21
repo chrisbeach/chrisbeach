@@ -609,8 +609,10 @@
                     </div>
                     <div class="lower">
                         <figure>
-                            <video autoplay loop muted playsinline preload="metadata" poster="video/real.jpg" width="1600" height="900"
+                            <!-- The films come from the video CDN. The second source of each is this server, used only if the CDN fails. -->
+                            <video autoplay loop muted playsinline preload="metadata" poster="https://video.chrisbeach.co.uk/agent-control/real.jpg?v=1" width="1600" height="900"
                                    aria-label="Agent Control on my desk: a session asks a question and its row turns amber; a finger taps the row and the session's terminal comes to the front on the monitor behind">
+                                <source src="https://video.chrisbeach.co.uk/agent-control/real.mp4?v=1" type="video/mp4" />
                                 <source src="video/real.mp4" type="video/mp4" />
                             </video>
                             <p class="label">Agent Control WS7-D1</p>
@@ -641,8 +643,9 @@
                 its terminal window comes to the front (on my main monitor). Tap <b>+</b> and a new session opens.</p>
 
             <figure class="wide">
-                <video autoplay loop muted playsinline preload="metadata" poster="video/mixed.jpg" width="1600" height="900"
+                <video autoplay loop muted playsinline preload="metadata" poster="https://video.chrisbeach.co.uk/agent-control/mixed.jpg?v=1" width="1600" height="900"
                        aria-label="A session needs input: its pill pulses, the frame turns amber and the left-hand light in the rim pulses with it">
+                    <source src="https://video.chrisbeach.co.uk/agent-control/mixed.mp4?v=1" type="video/mp4" />
                     <source src="video/mixed.mp4" type="video/mp4" />
                 </video>
                 <figcaption>A session needs input: it goes to the top, the frame turns amber, and the amber light in the rim pulses with it.
@@ -658,8 +661,9 @@
                 respect, better equipped than the Enterprise.</p>
 
             <figure class="wide">
-                <video autoplay loop muted playsinline preload="metadata" poster="video/tap.jpg" width="1600" height="900"
+                <video autoplay loop muted playsinline preload="metadata" poster="https://video.chrisbeach.co.uk/agent-control/tap.jpg?v=1" width="1600" height="900"
                        aria-label="A row is tapped on the display; on the monitor behind, that session's terminal comes to the front with a green outline">
+                    <source src="https://video.chrisbeach.co.uk/agent-control/tap.mp4?v=1" type="video/mp4" />
                     <source src="video/tap.mp4" type="video/mp4" />
                 </video>
                 <figcaption>Tap a row and that session’s terminal is raised on the desktop. (The white circle is a finger.)</figcaption>
