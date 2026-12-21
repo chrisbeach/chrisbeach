@@ -88,18 +88,15 @@
                 width: min(1080px, 100% - 2 * var(--gutter));
                 margin-inline: auto;
             }
-            /* My name and the date ride in the upright, in black, where two of its code numbers were: the name at the
-               foot of the top block, the date at the head of the elbow. */
-            .me,
-            .dateline {
+            /* My name rides in the upright, in black, at the foot of the top block, where a code number was. The date
+               does the same at the end of the upper bar. */
+            .me {
                 position: absolute;
                 left: 13px;
                 color: #000;
                 font: 700 1.04rem/1.12 var(--device);
                 letter-spacing: 0.02em;
                 text-transform: uppercase;
-            }
-            .me {
                 bottom: 10px;
                 display: grid;
                 gap: 9px;
@@ -113,11 +110,6 @@
             .me:hover span {
                 text-decoration: underline;
                 text-underline-offset: 3px;
-            }
-            .dateline {
-                top: 11px;
-                right: 6px;
-                font-size: 0.96rem; /* the largest at which the date stays on one line of the upright */
             }
             /* The frame, after the panels on the Enterprise-D (proportions measured from one): two elbows that meet,
                an upright of flat-ended blocks carrying code numbers, two bars with a stepped notch that run to a
@@ -155,7 +147,8 @@
                 background: var(--c);
             }
             .rail b,
-            .bar b {
+            .bar b,
+            .dateline {
                 color: #000;
                 font: 700 1.04rem/1 var(--device);
                 letter-spacing: 0.02em;
@@ -164,6 +157,17 @@
                 position: absolute;
                 left: 13px;
                 bottom: 9px;
+            }
+            /* Two blocks of the lower upright are buttons: the whole block is the link. */
+            .go {
+                position: absolute;
+                inset: 0;
+                border-radius: inherit;
+                text-transform: uppercase;
+            }
+            .go:hover b {
+                text-decoration: underline;
+                text-underline-offset: 3px;
             }
             .rail .elbow::after {
                 content: "";
@@ -250,10 +254,14 @@
                 flex: 1;
                 background: var(--c);
             }
-            .bar b {
+            .bar b,
+            .dateline {
+                display: block;
                 padding-right: 7px;
                 line-height: var(--bar);
                 text-align: right;
+                text-transform: uppercase;
+                white-space: nowrap;
             }
             /* The frame wears the display's colours at 45% strength, so that the title and the film lead. */
             .tan {
@@ -498,18 +506,16 @@
                     --inset: 26px;
                 }
                 .rail b,
-                .bar b {
+                .bar b,
+                .dateline {
                     font-size: 0.88rem;
                 }
                 .rail b {
                     left: 9px;
                 }
-                .me,
-                .dateline {
+                .me {
                     left: 9px;
                     font-size: 0.88rem;
-                }
-                .me {
                     gap: 7px;
                 }
                 .me img {
@@ -533,10 +539,11 @@
                     --r-in: 6px;
                     --inset: 15px;
                 }
-                .lcars b {
-                    display: none; /* the code numbers need a wider upright than a phone has */
+                .lcars b,
+                .go {
+                    display: none; /* the labels need a wider upright than a phone has; both links are in the text too */
                 }
-                /* Nor is there room in it for a name or a date: the name goes above the frame in white, the date
+                /* Nor is there room in the frame for a name or a date: the name goes above the frame in white, the date
                    under the opening words in gold. */
                 .me {
                     left: 0;
@@ -554,15 +561,17 @@
                     width: 42px;
                     height: 42px;
                 }
+                .bar.up {
+                    position: relative;
+                }
                 .dateline {
-                    top: auto;
-                    right: auto;
+                    position: absolute;
                     bottom: calc(var(--bar) + var(--split) + 22px);
-                    left: calc(100% + var(--inset));
+                    left: var(--inset);
                     color: var(--tan);
                     font-size: 1.02rem;
+                    line-height: 1.12;
                     letter-spacing: 0.07em;
-                    white-space: nowrap;
                 }
                 .bar {
                     gap: 3px;
@@ -631,7 +640,7 @@
                                 <span>Chris Beach</span>
                             </a>
                         </i>
-                        <i class="elbow tan" style="flex: 148"><time class="dateline" datetime="2026-12-21">21 December 2026</time></i>
+                        <i class="elbow tan" style="flex: 148"></i>
                     </div>
                     <div class="upper">
                         <h1>A touchscreen remote control for Claude agents</h1>
@@ -639,13 +648,13 @@
                             wanted a gadget to keep track of his AI agents, and got the agents to build it.</p>
                         <p class="lede">Bear with me...</p>
                     </div>
-                    <div class="bar up tan" aria-hidden="true">
+                    <div class="bar up tan">
                         <i class="run"></i><i class="blk"></i>
-                        <span class="tail"><i class="notch"></i><i class="end"><b>021-122026</b></i></span>
+                        <span class="tail"><i class="notch"></i><i class="end"><time class="dateline" datetime="2026-12-21">21 December 2026</time></i></span>
                     </div>
-                    <div class="rail down" aria-hidden="true">
-                        <i class="elbow lav" style="flex: 236"><b>093-092</b></i>
-                        <i class="tan" style="flex: 93"><b>007-001</b></i>
+                    <div class="rail down">
+                        <i class="elbow lav" style="flex: 236"><a class="go" href="https://github.com/chrisbeach/claude-agent-control" aria-label="Code on GitHub"><b>Code</b></a></i>
+                        <i class="tan" style="flex: 93"><a class="go" href="https://fabavista.com/p/desk-stand-case-waveshare-esp32-s3-touch-lcd-7" aria-label="Buy case at Fabavista"><b>Buy case</b></a></i>
                         <i class="rose" style="flex: 203"></i>
                     </div>
                     <div class="bar down lav" aria-hidden="true">
