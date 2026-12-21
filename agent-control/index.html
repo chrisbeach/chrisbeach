@@ -800,5 +800,16 @@
                 });
             }
         </script>
+        <script>
+            // Visitor counts, on my own Matomo. No cookies.
+            var _paq = window._paq = window._paq || [];
+            _paq.push(["disableCookies"]);
+            _paq.push(["setTrackerUrl", "https://analytics.caption.me/matomo.php"]);
+            _paq.push(["setSiteId", "4"]);
+            _paq.push(["enableHeartBeatTimer"]);
+            _paq.push(["enableLinkTracking"]);
+            _paq.push(["trackPageView"]);
+        </script>
+        <script async src="https://analytics.caption.me/matomo.js"></script>
     </body>
 </html>
