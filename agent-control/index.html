@@ -11,10 +11,10 @@
         <meta property="og:description" content="An open-source 7-inch touchscreen that shows every Claude Code session on your machines, which ones are working and which are waiting for you." />
         <meta property="og:image" content="https://chrisbeach.co.uk/agent-control/video/calm.jpg" />
         <link rel="preload" href="fonts/antonio-latin-700.woff2" as="font" type="font/woff2" crossorigin />
-        <link rel="preload" href="fonts/public-sans-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
         <style>
             /* Two voices. The device speaks in Antonio capitals, the face its own screen uses, in its own colours
-               on its own black. Everything I say is in Public Sans, a plain sans. */
+               on its own black. Everything I say is in Inter, a plain sans. */
             @font-face {
                 font-family: "Antonio";
                 src: url("fonts/antonio-latin-700.woff2") format("woff2");
@@ -23,8 +23,8 @@
                 font-display: swap;
             }
             @font-face {
-                font-family: "Public Sans";
-                src: url("fonts/public-sans-latin-wght.woff2") format("woff2");
+                font-family: "Inter";
+                src: url("fonts/inter-latin-wght.woff2") format("woff2");
                 font-weight: 100 900;
                 font-style: normal;
                 font-display: swap;
@@ -43,9 +43,9 @@
                 --muted: #63636b;
                 --link: #3355bb;
                 --device: "Antonio", "Arial Narrow", "Helvetica Neue Condensed", Impact, sans-serif;
-                --mine: "Public Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+                --mine: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
                 --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
-                --size: 1.14rem;
+                --size: 1.1rem;
                 --leading: 1.66;
                 --col: 640px;
                 --wide: 1000px;
@@ -278,13 +278,13 @@
                 text-wrap: balance;
             }
             .lede {
-                margin: 0 0 1.1em;
+                margin: 0 0 0.55em;
                 max-width: 35em;
                 font-size: clamp(1.12rem, 2vw, 1.36rem);
                 line-height: 1.52;
             }
             .dateline {
-                margin: 0;
+                margin: 1.1em 0 0;
                 color: var(--tan);
                 font: 700 1.02rem/1.2 var(--device);
                 letter-spacing: 0.07em;
@@ -590,8 +590,8 @@
                     <div class="upper">
                         <h1>A touchscreen remote control for Claude agents</h1>
                         <p class="lede">In case anyone reads this on Hacker News: yes, I know. Obviously-autistic man with too many AI agents
-                            built a gadget to keep track of his AI agents, and got the agents to build it.
-                            Bear with me...</p>
+                            built a gadget to keep track of his AI agents, and got the agents to build it.</p>
+                        <p class="lede">Bear with me...</p>
                         <p class="dateline"><time datetime="2026-12-20">20 December 2026</time></p>
                     </div>
                     <div class="bar up tan" aria-hidden="true">
