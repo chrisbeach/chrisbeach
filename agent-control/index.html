@@ -4,114 +4,484 @@
         <meta charset="utf-8" />
         <title>A touchscreen remote control for Claude agents</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="author" content="Chris Beach" />
+        <meta name="theme-color" content="#000000" />
         <meta name="description" content="An open-source 7-inch touchscreen that shows every Claude Code session on your machines, which ones are working and which are waiting for you. Plus a 3D-printed desk case for it." />
         <meta property="og:title" content="A touchscreen remote control for Claude agents" />
         <meta property="og:description" content="An open-source 7-inch touchscreen that shows every Claude Code session on your machines, which ones are working and which are waiting for you." />
         <meta property="og:image" content="https://chrisbeach.co.uk/agent-control/video/calm.jpg" />
-        <link rel="stylesheet" type="text/css" href="../stylesheet.css" />
+        <link rel="preload" href="fonts/antonio-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="fonts/literata-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
         <style>
-            .post header {
-                background-color: #666;
-                color: #eee;
-                font-size: 16pt;
-                padding: 30px 20px;
+            /* Two voices. The device speaks in Antonio capitals, the face its own screen uses, in its own colours
+               on its own black. Everything I say is in Literata. */
+            @font-face {
+                font-family: "Antonio";
+                src: url("fonts/antonio-latin-700.woff2") format("woff2");
+                font-weight: 700;
+                font-style: normal;
+                font-display: swap;
             }
-            .post header a {
+            @font-face {
+                font-family: "Literata";
+                src: url("fonts/literata-latin-wght.woff2") format("woff2");
+                font-weight: 200 900;
+                font-style: normal;
+                font-display: swap;
+            }
+            :root {
+                /* the display's palette, from the firmware */
+                --rose: #af7265;
+                --tan: #e8a85f;
+                --lav: #b994c9;
+                --pale: #f6e3c5;
+                --blue: #b9d4ff;
+                --greypale: #8a8aa0;
+                --ink: #1f1f1f;
+                --muted: #63636b;
+                --link: #3355bb;
+                --device: "Antonio", "Arial Narrow", "Helvetica Neue Condensed", Impact, sans-serif;
+                --mine: "Literata", Charter, "Bitstream Charter", Georgia, serif;
+                --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+                --col: 680px;
+                --wide: 1000px;
+                --gutter: 20px;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            html {
+                -webkit-text-size-adjust: 100%;
+            }
+            body {
+                margin: 0;
+                background: #fff;
+                color: var(--ink);
+                font: 400 1.19rem/1.68 var(--mine);
+            }
+            a {
+                color: var(--link);
+                text-decoration: underline;
+                text-decoration-thickness: 1px;
+                text-underline-offset: 3px;
+            }
+            a:hover {
+                text-decoration-thickness: 2px;
+            }
+            :focus-visible {
+                outline: 3px solid #ffaa33;
+                outline-offset: 3px;
+                border-radius: 2px;
+            }
+
+            /* The top of the page is the display's own panel: black, with its elbow and bars around the title. */
+            .stage {
+                background: #000;
+                color: #e4dfd6;
+                padding-bottom: 60px;
+            }
+            .stage .wrap {
+                width: min(1080px, 100% - 2 * var(--gutter));
+                margin-inline: auto;
+            }
+            .me {
+                display: inline-flex;
+                align-items: center;
+                gap: 12px;
+                margin: 22px 0 26px;
                 color: #fff;
+                font-weight: 600;
+                font-size: 1.05rem;
+                line-height: 1.2;
+                text-decoration: none;
+            }
+            .me img {
+                width: 42px;
+                height: 42px;
+                border-radius: 50%;
+            }
+            .me:hover span {
                 text-decoration: underline;
                 text-underline-offset: 3px;
             }
-            .post header a:hover {
-                color: #cde;
+            .panel {
+                --rail: 70px;
+                --bar: 18px;
+                --gap: 7px;
+                --elbow-w: 230px;
+                --elbow-h: 112px;
+                --r-out: 64px;
+                --r-in: 30px;
+                position: relative;
+                padding: calc(var(--bar) + 42px) 0 10px calc(var(--rail) + 36px);
             }
-            .post main {
-                max-width: 760px;
-                margin: 0 auto;
-                padding: 20px 16px 40px;
-                color: #555;
-                font-size: 13pt;
-                line-height: 1.6;
+            .frame {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
             }
-            .post h1 {
-                font-weight: 300;
-                line-height: 1.25;
-                margin-bottom: 4px;
+            .panel > :not(.frame) {
+                position: relative; /* above the frame, whose elbow is cut out with a black block */
             }
-            .post .date {
-                font-size: 11pt;
-                color: #888;
+            .frame i {
+                display: block;
+            }
+            .frame .elbow {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: var(--elbow-w);
+                height: var(--elbow-h);
+                background: var(--rose);
+                border-top-left-radius: var(--r-out);
+            }
+            .frame .elbow::after {
+                content: "";
+                position: absolute;
+                left: var(--rail);
+                top: var(--bar);
+                right: 0;
+                bottom: 0;
+                background: #000;
+                border-top-left-radius: var(--r-in);
+            }
+            .frame .bar {
+                position: absolute;
+                top: 0;
+                left: calc(var(--elbow-w) + var(--gap));
+                right: 0;
+                height: var(--bar);
+                display: flex;
+                gap: var(--gap);
+            }
+            .frame .rail {
+                position: absolute;
+                left: 0;
+                top: calc(var(--elbow-h) + var(--gap));
+                bottom: 0;
+                width: var(--rail);
+                display: flex;
+                flex-direction: column;
+                gap: var(--gap);
+            }
+            .frame .tan {
+                background: var(--tan);
+            }
+            .frame .lav {
+                background: var(--lav);
+            }
+            .frame .rose {
+                background: var(--rose);
+            }
+            .frame .bar .tan {
+                flex: 6;
+            }
+            .frame .bar .lav {
+                flex: 2;
+            }
+            .frame .bar .rose {
+                flex: 3;
+                border-radius: 0 999px 999px 0;
+            }
+            .frame .rail .tan {
+                flex: 3;
+            }
+            .frame .rail .lav {
+                flex: 0 0 44px;
+            }
+            .frame .rail .rose {
+                flex: 2;
+                border-radius: 0 0 999px 999px;
+            }
+            h1 {
+                margin: 0 0 0.42em;
+                max-width: 15em;
+                color: var(--pale);
+                font: 700 clamp(2.3rem, 6.6vw, 5rem) / 1.05 var(--device);
+                letter-spacing: 0.012em;
+                text-transform: uppercase;
+                text-wrap: balance;
+            }
+            .lede {
+                margin: 0 0 1.1em;
+                max-width: 35em;
+                font-size: clamp(1.12rem, 2vw, 1.36rem);
+                line-height: 1.52;
+            }
+            .dateline {
+                margin: 0;
+                color: var(--tan);
+                font: 700 1.02rem/1.2 var(--device);
+                letter-spacing: 0.07em;
+                text-transform: uppercase;
+            }
+            .stage figure {
+                margin: 44px 0 0;
+            }
+            .stage figcaption {
+                max-width: 46em;
+                color: #a9a6a0;
+            }
+
+            /* The post itself: one column of text, with the films let out wider than it. */
+            main {
+                display: grid;
+                grid-template-columns: minmax(var(--gutter), 1fr) min(var(--col), 100% - 2 * var(--gutter)) minmax(var(--gutter), 1fr);
+                padding: 60px 0 76px;
+            }
+            main > * {
+                grid-column: 2;
+            }
+            main > figure.wide {
+                grid-column: 1 / -1;
+                width: min(var(--wide), 100% - 2 * var(--gutter));
+                margin-inline: auto;
+            }
+            main > figure.wide figcaption {
+                width: min(var(--col), 100%);
+                margin-inline: auto;
+            }
+            p {
+                margin: 0 0 1.15em;
+            }
+            h2 {
+                margin: 2.3em 0 0.7em;
+                color: #000;
+                font: 700 1.72rem/1.15 var(--device);
+                letter-spacing: 0.035em;
+                text-transform: uppercase;
+            }
+            main > h2:first-child {
                 margin-top: 0;
             }
-            .post h2 {
-                font-weight: 300;
-                border-bottom: 1px solid #ddd;
-                padding-bottom: 8px;
-                margin-top: 40px;
+            figure {
+                margin: 2.2em 0;
             }
-            .post figure {
-                margin: 20px 0;
-            }
-            .post figure img,
-            .post figure video {
+            figure img,
+            figure video {
                 display: block;
                 width: 100%;
                 height: auto;
-                border: 1px solid #ddd;
+                border-radius: 14px;
+                background: #000;
             }
-            .post figcaption,
-            .post .small {
-                font-size: 11pt;
+            figcaption {
+                margin-top: 0.8em;
+                color: var(--muted);
+                font-size: 0.92rem;
                 line-height: 1.5;
-                margin-top: 6px;
             }
-            .post pre {
-                background-color: #f4f4f4;
-                border: 1px solid #ddd;
-                padding: 12px;
+            code,
+            pre {
+                font-family: var(--mono);
+            }
+            code {
+                padding: 0.12em 0.36em;
+                border-radius: 5px;
+                background: #f0f0f3;
+                font-size: 0.86em;
+            }
+            main > pre {
+                grid-column: 1 / -1;
+                width: min(800px, 100% - 2 * var(--gutter)); /* room for the clone command on one line */
+                margin-inline: auto;
+            }
+            pre {
+                margin: 0 0 1.4em;
+                padding: 18px 22px;
+                border-radius: 14px;
+                background: #000;
+                color: var(--pale);
+                font-size: 0.88rem;
+                line-height: 1.65;
                 overflow-x: auto;
-                font-size: 11pt;
+            }
+
+            /* The end of the page goes back to the panel: who wrote it, and the two things to go and get. */
+            .signoff {
+                background: #000;
+                color: #d8d4cc;
+                padding-top: 56px;
+            }
+            .signoff .wrap {
+                width: min(var(--col), 100% - 2 * var(--gutter));
+                margin-inline: auto;
+            }
+            .author {
+                display: flex;
+                align-items: center;
+                gap: 20px;
+            }
+            .author img {
+                flex: none;
+                width: 78px;
+                height: 78px;
+                border-radius: 50%;
+            }
+            .author p {
+                margin: 0;
+                font-size: 1.06rem;
+                line-height: 1.5;
+            }
+            .author strong {
+                display: block;
+                color: #fff;
+                font-weight: 600;
+                font-size: 1.2rem;
+            }
+            .signoff a {
+                color: var(--blue);
+            }
+            .pills {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin: 28px 0 0;
+                padding: 0;
+                list-style: none;
+            }
+            .pills a {
+                display: block;
+                padding: 0.66em 1.35em 0.6em;
+                border-radius: 999px;
+                background: var(--tan);
+                color: #000;
+                font: 700 1rem/1 var(--device);
+                letter-spacing: 0.06em;
+                text-decoration: none;
+                text-transform: uppercase;
+            }
+            .pills li:first-child a {
+                background: var(--blue);
+            }
+            .pills a:hover {
+                background: var(--pale);
+            }
+            .small {
+                margin: 36px 0 0;
+                color: var(--greypale);
+                font-size: 0.84rem;
+                line-height: 1.55;
+            }
+            .endbar {
+                display: flex;
+                gap: 7px;
+                width: min(1080px, 100% - 2 * var(--gutter));
+                height: 18px;
+                margin: 44px auto 0;
+                padding-bottom: 0;
+            }
+            .signoff {
+                padding-bottom: 28px;
+            }
+            .endbar i {
+                display: block;
+            }
+            .endbar .rose {
+                flex: 3;
+                background: var(--rose);
+                border-radius: 999px 0 0 999px;
+            }
+            .endbar .lav {
+                flex: 2;
+                background: var(--lav);
+            }
+            .endbar .tan {
+                flex: 6;
+                background: var(--tan);
+                border-radius: 0 999px 999px 0;
+            }
+
+            @media (max-width: 720px) {
+                body {
+                    font-size: 1.08rem;
+                    line-height: 1.64;
+                }
+                .panel {
+                    --rail: 18px;
+                    --bar: 12px;
+                    --gap: 5px;
+                    --elbow-w: 92px;
+                    --elbow-h: 62px;
+                    --r-out: 30px;
+                    --r-in: 12px;
+                    padding: calc(var(--bar) + 24px) 0 6px calc(var(--rail) + 18px);
+                }
+                .frame .rail .lav {
+                    flex-basis: 26px;
+                }
+                .stage {
+                    padding-bottom: 40px;
+                }
+                .stage figure {
+                    margin-top: 30px;
+                }
+                main {
+                    padding: 40px 0 56px;
+                }
+                h2 {
+                    font-size: 1.5rem;
+                }
+                figure img,
+                figure video {
+                    border-radius: 10px;
+                }
+                pre {
+                    padding: 14px 16px;
+                    border-radius: 10px;
+                    font-size: 0.8rem;
+                }
             }
         </style>
     </head>
-    <body class="post">
-        <header>
-            <a href="https://chrisbeach.co.uk/">Chris Beach</a>
+    <body>
+        <header class="stage">
+            <div class="wrap">
+                <a class="me" href="https://chrisbeach.co.uk/">
+                    <img src="../img/chrisbeach.png" width="42" height="42" alt="" />
+                    <span>Chris Beach</span>
+                </a>
+                <div class="panel">
+                    <div class="frame" aria-hidden="true">
+                        <i class="elbow"></i>
+                        <div class="bar"><i class="tan"></i><i class="lav"></i><i class="rose"></i></div>
+                        <div class="rail"><i class="tan"></i><i class="lav"></i><i class="rose"></i></div>
+                    </div>
+                    <h1>A touchscreen remote control for Claude agents</h1>
+                    <p class="lede">In case anyone reads this on Hacker News: yes, I know. A man with too many AI agents
+                        built a gadget to keep track of his AI agents, and got the agents to build it.
+                        It gets worse.</p>
+                    <p class="dateline"><time datetime="2026-12-20">20 December 2026</time></p>
+                </div>
+                <figure>
+                    <video autoplay loop muted playsinline preload="metadata" poster="video/calm.jpg" width="1600" height="900"
+                           aria-label="Agent Control in its desk case: two sessions working, three done, one idle">
+                        <source src="video/calm.mp4" type="video/mp4" />
+                    </video>
+                    <figcaption>Two sessions working, three done, one idle. The sessions in these demos are invented, which is why they all look so responsible.
+                        The lights in the rim follow the counts: blue for working, green for done.</figcaption>
+                </figure>
+            </div>
         </header>
         <main>
-            <h1>A touchscreen remote control for Claude agents</h1>
-            <p class="date">20 December 2026</p>
-
-            <p>In case anyone reads this on Hacker News: yes, I know. A man with too many AI agents
-                built a gadget to keep track of his AI agents, and got the agents to build it.
-                It gets worse.</p>
-
-            <figure>
-                <video autoplay loop muted playsinline preload="metadata" poster="video/calm.jpg" width="1600" height="900"
-                       aria-label="Agent Control in its desk case: two sessions working, three done, one idle">
-                    <source src="video/calm.mp4" type="video/mp4" />
-                </video>
-                <figcaption>Two sessions working, three done, one idle. The sessions in these demos are invented, which is why they all look so responsible.
-                    The lights in the rim follow the counts: blue for working, green for done.</figcaption>
-            </figure>
-
             <h2>The problem</h2>
             <p>On a typical evening I have Claude Code running in a pile of terminals spread over a few
                 machines. One is refactoring something, one is designing a 3D-printed part, and one is writing
                 this blog post.</p>
-            <p>It's a lot like being Captain Picard. You say "make it so" and somebody else does the work.
+            <p>It’s a lot like being Captain Picard. You say “make it so” and somebody else does the work.
                 The difference is that Data never stopped halfway through a mission to ask if he was allowed
                 to look in a folder, and then sat in silence for forty minutes whilst Picard assumed he was
                 getting on with it.</p>
-            <p>I spend my evenings alt-tabbing through terminals to find the one that's waiting for me.
+            <p>I spend my evenings alt-tabbing through terminals to find the one that’s waiting for me.
                 This is not how I pictured the future. So I gave them a screen.</p>
 
             <h2>What it does</h2>
-            <p>It's a 7-inch touchscreen next to my keyboard that lists every Claude Code session on every
-                machine, with its state, how long it's been in that state, and how many tokens it has eaten.</p>
+            <p>It’s a 7-inch touchscreen next to my keyboard that lists every Claude Code session on every
+                machine, with its state, how long it’s been in that state, and how many tokens it has eaten.</p>
             <p>When a session needs input it jumps to the top and the whole frame turns amber. Tap it and
                 its terminal window comes to the front. Tap <b>+</b> and a new session opens.</p>
 
-            <figure>
+            <figure class="wide">
                 <video autoplay loop muted playsinline preload="metadata" poster="video/mixed.jpg" width="1600" height="900"
                        aria-label="A session needs input: its pill pulses, the frame turns amber and the left-hand light in the rim pulses with it">
                     <source src="video/mixed.mp4" type="video/mp4" />
@@ -119,20 +489,20 @@
                 <figcaption>A session needs input: it goes to the top, the frame turns amber, and the amber light in the rim pulses with it.</figcaption>
             </figure>
 
-            <p>My favourite bit: under each finished session is a one-line note of what's left for me to do,
+            <p>My favourite bit: under each finished session is a one-line note of what’s left for me to do,
                 written by Claude Haiku. So the expensive model does the thinking, and then they send the
                 junior to tell me what my jobs are.</p>
-            <p>It's styled after LCARS, the computer interface from Star Trek: The Next Generation. Obviously.
+            <p>It’s styled after LCARS, the computer interface from Star Trek: The Next Generation. Obviously.
                 On the show those panels were sheets of backlit plastic, and the actors prodded them wherever
                 looked convincing. Mine does something when prodded, which makes my desk, in this one narrow
                 respect, better equipped than the Enterprise.</p>
 
-            <figure>
+            <figure class="wide">
                 <video autoplay loop muted playsinline preload="metadata" poster="video/tap.jpg" width="1600" height="900"
                        aria-label="A row is tapped on the display; on the monitor behind, that session's terminal comes to the front with a green outline">
                     <source src="video/tap.mp4" type="video/mp4" />
                 </video>
-                <figcaption>Tap a row and that session's terminal is raised on the desktop. (The white circle is a finger.)</figcaption>
+                <figcaption>Tap a row and that session’s terminal is raised on the desktop. (The white circle is a finger.)</figcaption>
             </figure>
 
             <h2>How it works</h2>
@@ -141,14 +511,14 @@
                 A small Python hub on an always-on machine runs <code>claude agents --json</code> on each
                 of your machines every 3 seconds (over SSH, so nothing gets installed on the others) and
                 long-polls the results to the board. The firmware is ESP-IDF and LVGL.</p>
-            <p>Firmware updates go over Wi-Fi, and if a new build can't reach the hub within 10 minutes the
+            <p>Firmware updates go over Wi-Fi, and if a new build can’t reach the hub within 10 minutes the
                 board rolls itself back. Nobody appreciates that until the alternative is finding the one
                 USB-C cable in the drawer that does data, among all the ones that only charge.</p>
             <p>Setting one up is a clone and a script:</p>
             <pre>git clone https://github.com/chrisbeach/claude-agent-control.git ~/claude-agent-control
 ~/claude-agent-control/install.sh</pre>
             <p>It asks which machines to show and for your Wi-Fi details, sets up the hub as a service and
-                flashes the board. No toolchain? There's a
+                flashes the board. No toolchain? There’s a
                 <a href="https://chrisbeach.github.io/claude-agent-control/flash/">browser flasher</a> too
                 (Chrome or Edge).</p>
             <p>The code is on GitHub under Apache 2.0:
@@ -156,15 +526,15 @@
 
             <h2>Who actually wrote it</h2>
             <p>In the spirit of full disclosure: of the 90 commits in the repo, 89 are co-authored by Claude.</p>
-            <p>The other one is all mine. It adds "(not the Waveshare)" to the README, after the line telling
+            <p>The other one is all mine. It adds “(not the Waveshare)” to the README, after the line telling
                 you to run the hub on an always-on machine. So my entire contribution to the code is three
                 words, in brackets. I stand by all of them.</p>
             <p>It took me about a month of living with the thing to notice what had happened here. The agents
                 have built a device that sits on my desk, lights up when they want something, and lists my jobs.</p>
-            <p>Big houses used to have one of these. It was a board of bells in the servants' hall, one for
-                each room upstairs (it's in the opening titles of Downton Abbey), and when the drawing room
+            <p>Big houses used to have one of these. It was a board of bells in the servants’ hall, one for
+                each room upstairs (it’s in the opening titles of Downton Abbey), and when the drawing room
                 rang, somebody put down their tea and went.</p>
-            <p>The title of this post calls it a remote control for Claude agents. I wrote that before I'd
+            <p>The title of this post calls it a remote control for Claude agents. I wrote that before I’d
                 worked out which of us was holding it.</p>
 
             <h2>The case</h2>
@@ -180,34 +550,58 @@
                 <figcaption>The WS7-D1 desk stand case. The screen is not included.</figcaption>
             </figure>
 
-            <p>I'd love to say I designed it. Claude drew it, in code, never having held an object in its
+            <p>I’d love to say I designed it. Claude drew it, in code, never having held an object in its
                 life. My part was to walk to the printer, carry each attempt back, and report that the joint
                 was loose, or the seam was in the wrong place, or there was a blob on it.</p>
-            <p>People worry about the day AI gets itself a robot body. I don't think it's in any hurry.
+            <p>People worry about the day AI gets itself a robot body. I don’t think it’s in any hurry.
                 It already has a man who gets up and goes to the printer when a screen tells him to.</p>
             <p>The stand on sale is experiment 93 in my print log. Most of the 92 before it were this case
                 and stand, being got right: a joint that was a touch loose, a seam somewhere you could see it,
                 the odd blob. Each one went back until I ran out of things to complain about, which takes
                 a while.</p>
-            <p>So what you'd be buying is the finished article, with all of that already done to it. It's
+            <p>So what you’d be buying is the finished article, with all of that already done to it. It’s
                 &pound;30 from
                 <a href="https://fabavista.com/p/desk-stand-case-waveshare-esp32-s3-touch-lcd-7">Fabavista</a>,
                 my 3D-printing studio, and I print each one myself, on the printer it was developed on, with
                 the settings it took 93 goes to find. It ships within the UK, and to the USA and Canada.
-                There's also a
+                There’s also a
                 <a href="https://fabavista.com/p/wall-mount-case-waveshare-esp32-s3-touch-lcd-7">wall-mount case</a>
                 that looks great as a Home Assistant dashboard enclosure.</p>
             <p>You could design and print your own, of course. Allow about a month, and 92 attempts that
-                don't quite work. I'd suggest the &pound;30 is the cheaper route :-)</p>
+                don’t quite work. I’d suggest the &pound;30 is the cheaper route :-)</p>
 
             <h2>So</h2>
             <p>If you run more than a couple of Claude Code sessions at once, how do you keep track of them?
-                I'd genuinely like to know if there's a better answer than a Star Trek prop on my desk.</p>
+                I’d genuinely like to know if there’s a better answer than a Star Trek prop on my desk.</p>
             <p>Anyway, I have to go. The drawing room is ringing.</p>
-
-            <p class="small">The Waveshare link above is an Amazon affiliate link: as an Amazon Associate I earn
+        </main>
+        <footer class="signoff">
+            <div class="wrap">
+                <div class="author">
+                    <img src="../img/chrisbeach.png" width="78" height="78" alt="" />
+                    <p><strong>Chris Beach</strong>
+                        I’m a software engineer. The rest of what I make is at
+                        <a href="https://chrisbeach.co.uk/">chrisbeach.co.uk</a>.</p>
+                </div>
+                <ul class="pills">
+                    <li><a href="https://github.com/chrisbeach/claude-agent-control">The code on GitHub</a></li>
+                    <li><a href="https://fabavista.com/p/desk-stand-case-waveshare-esp32-s3-touch-lcd-7">The desk stand at Fabavista</a></li>
+                </ul>
+                <p class="small">The Waveshare link above is an Amazon affiliate link: as an Amazon Associate I earn
                 from qualifying purchases. LCARS is the fictional computer interface of Star Trek; Agent Control
                 is a fan-style homage, not affiliated with or endorsed by its owners.</p>
-        </main>
+            </div>
+            <div class="endbar" aria-hidden="true"><i class="rose"></i><i class="lav"></i><i class="tan"></i></div>
+        </footer>
+        <script>
+            // Someone who has asked for less motion gets the films still, with controls to play them.
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                document.querySelectorAll("video").forEach(function (film) {
+                    film.removeAttribute("autoplay");
+                    film.pause();
+                    film.controls = true;
+                });
+            }
+        </script>
     </body>
 </html>
