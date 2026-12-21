@@ -36,6 +36,8 @@
                 --lav: #b994c9;
                 --pale: #f6e3c5;
                 --blue: #b9d4ff;
+                --salmon: #e07a6a;
+                --amber: #ffaa33;
                 --greypale: #8a8aa0;
                 --ink: #1f1f1f;
                 --muted: #63636b;
@@ -69,7 +71,7 @@
                 text-decoration-thickness: 2px;
             }
             :focus-visible {
-                outline: 3px solid #ffaa33;
+                outline: 3px solid var(--amber);
                 outline-offset: 3px;
                 border-radius: 2px;
             }
@@ -104,100 +106,172 @@
                 text-decoration: underline;
                 text-underline-offset: 3px;
             }
-            .panel {
-                --rail: 70px;
-                --bar: 18px;
-                --gap: 7px;
-                --elbow-w: 230px;
-                --elbow-h: 112px;
-                --r-out: 64px;
-                --r-in: 30px;
-                position: relative;
-                padding: calc(var(--bar) + 42px) 0 10px calc(var(--rail) + 36px);
+            /* The frame, after the panels on the Enterprise-D (proportions measured from one): two elbows that meet,
+               an upright of flat-ended blocks carrying code numbers, two bars with a stepped notch that run to a
+               flat end, and the title in gold at the top right. */
+            .lcars {
+                --rail: 136px;
+                --bar: 21px;
+                --gap: 8px;
+                --split: 10px;
+                --r-out: 74px;
+                --r-in: 17px;
+                --inset: 36px;
+                display: grid;
+                grid-template-columns: var(--rail) minmax(0, 1fr);
+                grid-template-rows: auto var(--split) auto;
             }
-            .frame {
-                position: absolute;
-                inset: 0;
-                pointer-events: none;
-            }
-            .panel > :not(.frame) {
-                position: relative; /* above the frame, whose elbow is cut out with a black block */
-            }
-            .frame i {
+            .lcars i,
+            .lcars b {
                 display: block;
+                font-style: normal;
             }
-            .frame .elbow {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: var(--elbow-w);
-                height: var(--elbow-h);
-                background: var(--rose);
-                border-top-left-radius: var(--r-out);
-            }
-            .frame .elbow::after {
-                content: "";
-                position: absolute;
-                left: var(--rail);
-                top: var(--bar);
-                right: 0;
-                bottom: 0;
-                background: #000;
-                border-top-left-radius: var(--r-in);
-            }
-            .frame .bar {
-                position: absolute;
-                top: 0;
-                left: calc(var(--elbow-w) + var(--gap));
-                right: 0;
-                height: var(--bar);
-                display: flex;
-                gap: var(--gap);
-            }
-            .frame .rail {
-                position: absolute;
-                left: 0;
-                top: calc(var(--elbow-h) + var(--gap));
-                bottom: 0;
-                width: var(--rail);
+            .rail {
                 display: flex;
                 flex-direction: column;
                 gap: var(--gap);
             }
-            .frame .tan {
-                background: var(--tan);
+            .rail.up {
+                grid-area: 1 / 1;
             }
-            .frame .lav {
-                background: var(--lav);
+            .rail.down {
+                grid-area: 3 / 1;
             }
-            .frame .rose {
-                background: var(--rose);
+            .rail i {
+                position: relative;
+                background: var(--c);
             }
-            .frame .bar .tan {
-                flex: 6;
+            .rail b,
+            .bar b {
+                color: #000;
+                font: 700 1.04rem/1 var(--device);
+                letter-spacing: 0.02em;
             }
-            .frame .bar .lav {
-                flex: 2;
+            .rail b {
+                position: absolute;
+                left: 13px;
+                bottom: 9px;
             }
-            .frame .bar .rose {
-                flex: 3;
-                border-radius: 0 999px 999px 0;
+            .rail .elbow::after {
+                content: "";
+                position: absolute;
+                left: 100%;
+                width: var(--r-in);
+                height: var(--r-in);
             }
-            .frame .rail .tan {
-                flex: 3;
+            .rail.up .elbow {
+                border-bottom-left-radius: var(--r-out);
             }
-            .frame .rail .lav {
-                flex: 0 0 44px;
+            .rail.up .elbow b {
+                top: 11px;
+                bottom: auto;
             }
-            .frame .rail .rose {
-                flex: 2; /* ends square: an LCARS elbow's upright is cut flat */
+            .rail.up .elbow::after {
+                bottom: var(--bar);
+                background: radial-gradient(circle at 100% 0, #000 calc(var(--r-in) - 0.5px), var(--c) calc(var(--r-in) + 0.5px));
+            }
+            .rail.down .elbow {
+                border-top-left-radius: var(--r-out);
+            }
+            .rail.down .elbow::after {
+                top: var(--bar);
+                background: radial-gradient(circle at 100% 100%, #000 calc(var(--r-in) - 0.5px), var(--c) calc(var(--r-in) + 0.5px));
+            }
+            .bar {
+                display: flex;
+                gap: 4px;
+                height: var(--bar);
+            }
+            .bar.up {
+                grid-area: 1 / 2;
+                align-self: end;
+            }
+            .bar.down {
+                grid-area: 3 / 2;
+                align-self: start;
+            }
+            .bar .run {
+                flex: 0 0 21%;
+                background: var(--c);
+            }
+            .bar .blk {
+                flex: 0 0 8%;
+                margin-right: var(--gap);
+                background: var(--c2);
+            }
+            .bar .tail {
+                display: flex;
+                flex: 1;
+            }
+            .bar .notch {
+                position: relative;
+                flex: 0 0 18.5%;
+            }
+            .bar .notch::before,
+            .bar .notch::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                background: var(--c);
+            }
+            .bar.up .notch {
+                background: linear-gradient(var(--c) 52%, transparent 52%);
+            }
+            .bar.up .notch::before {
+                bottom: calc(100% + var(--split));
+                height: 7px;
+            }
+            .bar.down .notch {
+                background: linear-gradient(transparent 48%, var(--c) 48%);
+            }
+            .bar.down .notch::before {
+                top: calc(100% + 6px);
+                height: 12px;
+            }
+            .bar.down .notch::after {
+                top: calc(100% + 26px);
+                height: 6px;
+            }
+            .bar .end {
+                flex: 1;
+                background: var(--c);
+            }
+            .bar b {
+                padding-right: 7px;
+                line-height: var(--bar);
+                text-align: right;
+            }
+            .tan {
+                --c: var(--tan);
+            }
+            .rose {
+                --c: var(--rose);
+            }
+            .lav {
+                --c: var(--lav);
+            }
+            .bar.up {
+                --c2: var(--rose);
+            }
+            .bar.down {
+                --c2: var(--salmon);
+            }
+            .upper {
+                grid-area: 1 / 2;
+                padding: 2px 0 calc(var(--bar) + var(--split) + 40px) var(--inset);
+            }
+            .lower {
+                grid-area: 3 / 2;
+                padding: calc(var(--bar) + 60px) 0 0 var(--inset);
             }
             h1 {
-                margin: 0 0 0.42em;
-                max-width: 15em;
-                color: var(--pale);
-                font: 700 clamp(2.3rem, 6.6vw, 5rem) / 1.05 var(--device);
+                margin: 0 0 0.5em auto;
+                max-width: 14em;
+                color: var(--amber);
+                font: 700 clamp(2.1rem, 5.6vw, 4.4rem) / 1.06 var(--device);
                 letter-spacing: 0.012em;
+                text-align: right;
                 text-transform: uppercase;
                 text-wrap: balance;
             }
@@ -214,12 +288,32 @@
                 letter-spacing: 0.07em;
                 text-transform: uppercase;
             }
+            /* The film is the panel's display: square, in a thin outline, with its name in gold beneath on the right. */
             .stage figure {
-                margin: 44px 0 0;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: 14px 28px;
+                margin: 0;
+            }
+            .stage video {
+                grid-column: 1 / -1;
+                border: 2px solid var(--lav);
+                border-radius: 0;
             }
             .stage figcaption {
-                max-width: 46em;
+                grid-area: 2 / 1;
+                max-width: 40em;
+                margin: 0;
                 color: #a9a6a0;
+            }
+            .stage .label {
+                grid-area: 2 / 2;
+                margin: 0;
+                color: var(--amber);
+                font: 700 1.55rem/1.1 var(--device);
+                letter-spacing: 0.03em;
+                text-align: right;
+                text-transform: uppercase;
             }
 
             /* The post itself: one column of text, with the films let out wider than it. */
@@ -364,56 +458,99 @@
             }
             .endbar {
                 display: flex;
-                gap: 7px;
+                gap: 4px;
                 width: min(1080px, 100% - 2 * var(--gutter));
-                height: 18px;
+                height: 21px;
                 margin: 44px auto 0;
-                padding-bottom: 0;
-            }
-            .signoff {
-                padding-bottom: 28px;
             }
             .endbar i {
                 display: block;
-            }
-            .endbar .rose {
-                flex: 3;
-                background: var(--rose);
-                border-radius: 999px 0 0 999px;
+                background: var(--c);
             }
             .endbar .lav {
-                flex: 2;
-                background: var(--lav);
+                flex: 0 0 21%;
+            }
+            .endbar .rose {
+                flex: 0 0 8%;
             }
             .endbar .tan {
-                flex: 6;
-                background: var(--tan);
-                border-radius: 0 999px 999px 0;
+                flex: 1;
+            }
+            .signoff {
+                padding-bottom: 30px;
             }
 
+            @media (max-width: 1000px) {
+                .lcars {
+                    --rail: 92px;
+                    --bar: 18px;
+                    --gap: 6px;
+                    --split: 8px;
+                    --r-out: 50px;
+                    --r-in: 12px;
+                    --inset: 26px;
+                }
+                .rail b,
+                .bar b {
+                    font-size: 0.88rem;
+                }
+                .rail b {
+                    left: 9px;
+                }
+                .stage .label {
+                    font-size: 1.3rem;
+                }
+            }
             @media (max-width: 720px) {
                 body {
                     font-size: 1.08rem;
                     line-height: 1.64;
                 }
-                .panel {
-                    --rail: 18px;
-                    --bar: 12px;
-                    --gap: 5px;
-                    --elbow-w: 92px;
-                    --elbow-h: 62px;
-                    --r-out: 30px;
-                    --r-in: 12px;
-                    padding: calc(var(--bar) + 24px) 0 6px calc(var(--rail) + 18px);
+                .lcars {
+                    --rail: 34px;
+                    --bar: 10px;
+                    --gap: 4px;
+                    --split: 5px;
+                    --r-out: 19px;
+                    --r-in: 6px;
+                    --inset: 15px;
                 }
-                .frame .rail .lav {
-                    flex-basis: 26px;
+                .lcars b {
+                    display: none; /* the code numbers need a wider upright than a phone has */
+                }
+                .bar {
+                    gap: 3px;
+                }
+                .bar.up .notch::before {
+                    height: 3px;
+                }
+                .bar.down .notch::before {
+                    top: calc(100% + 4px);
+                    height: 5px;
+                }
+                .bar.down .notch::after {
+                    top: calc(100% + 13px);
+                    height: 3px;
+                }
+                .upper {
+                    padding-bottom: calc(var(--bar) + var(--split) + 22px);
+                }
+                .lower {
+                    padding-top: calc(var(--bar) + 34px);
                 }
                 .stage {
                     padding-bottom: 40px;
                 }
                 .stage figure {
-                    margin-top: 30px;
+                    grid-template-columns: minmax(0, 1fr);
+                    gap: 10px;
+                }
+                .stage .label {
+                    grid-area: 2 / 1;
+                    font-size: 1.15rem;
+                }
+                .stage figcaption {
+                    grid-area: 3 / 1;
                 }
                 main {
                     padding: 40px 0 56px;
@@ -421,14 +558,18 @@
                 h2 {
                     font-size: 1.5rem;
                 }
-                figure img,
-                figure video {
+                main figure img,
+                main figure video {
                     border-radius: 10px;
                 }
                 pre {
                     padding: 14px 16px;
                     border-radius: 10px;
                     font-size: 0.8rem;
+                }
+                .endbar {
+                    height: 10px;
+                    gap: 3px;
                 }
             }
         </style>
@@ -440,26 +581,43 @@
                     <img src="../img/chrisbeach.png" width="42" height="42" alt="" />
                     <span>Chris Beach</span>
                 </a>
-                <div class="panel">
-                    <div class="frame" aria-hidden="true">
-                        <i class="elbow"></i>
-                        <div class="bar"><i class="tan"></i><i class="lav"></i><i class="rose"></i></div>
-                        <div class="rail"><i class="tan"></i><i class="lav"></i><i class="rose"></i></div>
+                <div class="lcars">
+                    <div class="rail up" aria-hidden="true">
+                        <i class="rose" style="flex: 94"><b>090-089</b></i>
+                        <i class="elbow tan" style="flex: 148"><b>007-800480</b></i>
                     </div>
-                    <h1>A touchscreen remote control for Claude agents</h1>
-                    <p class="lede">In case anyone reads this on Hacker News: yes, I know. A man with too many AI agents
-                        built a gadget to keep track of his AI agents, and got the agents to build it.
-                        It gets worse.</p>
-                    <p class="dateline"><time datetime="2026-12-20">20 December 2026</time></p>
+                    <div class="upper">
+                        <h1>A touchscreen remote control for Claude agents</h1>
+                        <p class="lede">In case anyone reads this on Hacker News: yes, I know. Obviously-autistic man with too many AI agents
+                            built a gadget to keep track of his AI agents, and got the agents to build it.
+                            Bear with me...</p>
+                        <p class="dateline"><time datetime="2026-12-20">20 December 2026</time></p>
+                    </div>
+                    <div class="bar up tan" aria-hidden="true">
+                        <i class="run"></i><i class="blk"></i>
+                        <span class="tail"><i class="notch"></i><i class="end"><b>020-122026</b></i></span>
+                    </div>
+                    <div class="rail down" aria-hidden="true">
+                        <i class="elbow lav" style="flex: 236"><b>093-092</b></i>
+                        <i class="tan" style="flex: 93"><b>007-001</b></i>
+                        <i class="rose" style="flex: 203"></i>
+                    </div>
+                    <div class="bar down lav" aria-hidden="true">
+                        <i class="run"></i><i class="blk"></i>
+                        <span class="tail"><i class="notch"></i><i class="end"><b>003-600</b></i></span>
+                    </div>
+                    <div class="lower">
+                        <figure>
+                            <video autoplay loop muted playsinline preload="metadata" poster="video/calm.jpg" width="1600" height="900"
+                                   aria-label="Agent Control in its desk case: two sessions working, three done, one idle">
+                                <source src="video/calm.mp4" type="video/mp4" />
+                            </video>
+                            <p class="label">Agent Control WS7-D1</p>
+                            <figcaption>Two sessions working, three done, one idle. The sessions in these demos are invented, which is why they all look so responsible.
+                                The lights in the rim follow the counts: blue for working, green for done.</figcaption>
+                        </figure>
+                    </div>
                 </div>
-                <figure>
-                    <video autoplay loop muted playsinline preload="metadata" poster="video/calm.jpg" width="1600" height="900"
-                           aria-label="Agent Control in its desk case: two sessions working, three done, one idle">
-                        <source src="video/calm.mp4" type="video/mp4" />
-                    </video>
-                    <figcaption>Two sessions working, three done, one idle. The sessions in these demos are invented, which is why they all look so responsible.
-                        The lights in the rim follow the counts: blue for working, green for done.</figcaption>
-                </figure>
             </div>
         </header>
         <main>
@@ -590,7 +748,7 @@
                 from qualifying purchases. LCARS is the fictional computer interface of Star Trek; Agent Control
                 is a fan-style homage, not affiliated with or endorsed by its owners.</p>
             </div>
-            <div class="endbar" aria-hidden="true"><i class="rose"></i><i class="lav"></i><i class="tan"></i></div>
+            <div class="endbar" aria-hidden="true"><i class="lav"></i><i class="rose"></i><i class="tan"></i></div>
         </footer>
         <script>
             // Someone who has asked for less motion gets the films still, with controls to play them.
