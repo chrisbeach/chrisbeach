@@ -82,22 +82,24 @@
 
             <p>In case anyone reads this on Hacker News: yes, I know. A man with too many AI agents
                 built a gadget to keep track of his AI agents, and got the agents to build it.
-                I'm aware of how that sounds.</p>
+                It gets worse.</p>
 
             <figure>
                 <img src="img/calm.gif" width="800" height="480"
                      alt="Agent Control: two sessions working, three done, one idle" />
-                <figcaption>Two sessions working, three done, one idle. (Made-up machines and titles; my real ones are far less tidy.)</figcaption>
+                <figcaption>Two sessions working, three done, one idle. The sessions in these demos are invented, which is why they all look so responsible.</figcaption>
             </figure>
 
             <h2>The problem</h2>
             <p>On a typical evening I have Claude Code running in a pile of terminals spread over a few
-                machines. One is refactoring something, one is designing a 3D-printed part, one is writing
-                a blog post (hello).</p>
-            <p>And at least one of them has been sat there for ages, politely waiting for me to answer
-                a yes/no question, whilst I assumed it was busy.</p>
-            <p>Alt-tabbing through every terminal to find the one that wants me is a poor use of a human.
-                So I gave them a screen.</p>
+                machines. One is refactoring something, one is designing a 3D-printed part, and one is writing
+                this blog post (I've sent it back once already, because the jokes were mediocre).</p>
+            <p>It's a lot like being Captain Picard. You say "make it so" and somebody else does the work.
+                The difference is that Data never stopped halfway through a mission to ask if he was allowed
+                to look in a folder, and then sat in silence for forty minutes whilst Picard assumed he was
+                getting on with it.</p>
+            <p>So I spend my evenings alt-tabbing through terminals to find the one that's waiting for me.
+                This is not how I pictured the future. So I gave them a screen.</p>
 
             <h2>What it does</h2>
             <p>It's a 7-inch touchscreen next to my keyboard that lists every Claude Code session on every
@@ -108,14 +110,16 @@
             <figure>
                 <img src="img/mixed.gif" width="800" height="480" loading="lazy"
                      alt="A session needs input: its pill pulses and the frame turns amber" />
-                <figcaption>Somebody wants something. Red alert, or amber alert at least.</figcaption>
+                <figcaption>A session needs input: it goes to the top and the frame turns amber.</figcaption>
             </figure>
 
             <p>My favourite bit: under each finished session is a one-line note of what's left for me to do,
-                written by Claude Haiku. So a cheap model reads what the expensive model did, and tells me
-                what my chores are. I appear to have become middle management.</p>
+                written by Claude Haiku. So the expensive model does the thinking, and then they send the
+                junior to tell me what my jobs are.</p>
             <p>It's styled after LCARS, the computer interface from Star Trek: The Next Generation. Obviously.
-                If a computer is going to boss me around, it may as well look like it belongs on the Enterprise.</p>
+                On the show those panels were sheets of backlit plastic, and the actors prodded them wherever
+                looked convincing. Mine does something when prodded, which makes my desk, in this one narrow
+                respect, better equipped than the Enterprise.</p>
 
             <figure>
                 <img src="img/tap.gif" width="800" height="480" loading="lazy"
@@ -130,8 +134,8 @@
                 of your machines every 3 seconds (over SSH, so nothing gets installed on the others) and
                 long-polls the results to the board. The firmware is ESP-IDF and LVGL.</p>
             <p>Firmware updates go over Wi-Fi, and if a new build can't reach the hub within 10 minutes the
-                board rolls itself back. That's the sort of feature you only appreciate once you've had to
-                go and find a USB-C cable.</p>
+                board rolls itself back. Nobody appreciates that until the alternative is finding the one
+                USB-C cable in the drawer that does data, among all the ones that only charge.</p>
             <p>Setting one up is a clone and a script:</p>
             <pre>git clone https://github.com/chrisbeach/claude-agent-control.git ~/claude-agent-control
 ~/claude-agent-control/install.sh</pre>
@@ -144,39 +148,50 @@
 
             <h2>Who actually wrote it</h2>
             <p>In the spirit of full disclosure: of the 90 commits in the repo, 89 are co-authored by Claude.</p>
-            <p>The other one is mine. It adds the words "(not the Waveshare)" to the README, after the line
-                telling you to run the hub on an always-on machine. I'd like to think it was the most important
-                commit in the project.</p>
-            <p>So Claude built the dashboard I use to nag Claude. I'm not sure whether that's dogfooding or a
-                union matter.</p>
+            <p>The other one is all mine. It adds "(not the Waveshare)" to the README, after the line telling
+                you to run the hub on an always-on machine. So my entire contribution to the code is three
+                words, in brackets. I stand by all of them.</p>
+            <p>It took me about a month of living with the thing to notice what had happened here. The agents
+                have built a device that sits on my desk, lights up when they want something, and lists my jobs.</p>
+            <p>Big houses used to have one of these. It was a board of bells in the servants' hall, one for
+                each room upstairs (it's in the opening titles of Downton Abbey), and when the drawing room
+                rang, somebody put down their tea and went.</p>
+            <p>The title of this post calls it a remote control for Claude agents. I wrote that before I'd
+                worked out which of us was holding it.</p>
 
             <h2>The case</h2>
-            <p>A bare circuit board propped against a monitor looks like the bomb in an action film, so it
-                needed a case. I designed a two-piece desk stand for it: PETG, flush glass, the cable hidden,
-                no screws between the pieces, and a translucent rim that the optional LED strips glow through
-                in the session colours.</p>
+            <p>A bare circuit board showing a column of timers, propped against a monitor by its own cable,
+                looks like the scene in a film where somebody has to decide which wire to cut. So it needed
+                a case: a two-piece desk stand in PETG, with flush glass, the cable hidden, no screws between
+                the pieces, and a translucent rim that the optional LED strips glow through in the session
+                colours.</p>
 
             <figure>
                 <img src="img/desk-case.jpg" width="1200" height="630" loading="lazy"
                      alt="The WS7-D1 desk stand case, empty, on its stand" />
-                <figcaption>The WS7-D1 desk stand. Screen not included, as the listing keeps reminding people.</figcaption>
+                <figcaption>The WS7-D1 desk stand case. The screen is not included.</figcaption>
             </figure>
 
-            <p>"Designed" is doing some heavy lifting there. Claude drafted it in code and printed nothing;
-                I printed everything and complained. The stand that went into production is experiment
-                number 93. Somewhere along the way one of them was ruined by a spool tangle, which is the
-                3D-printing equivalent of the dog eating your homework.</p>
-            <p>If you'd rather not go through 93 experiments yourself, you can buy one from
+            <p>I'd love to say I designed it. Claude drew it, in code, never having held an object in its
+                life. My part was to walk to the printer, carry each attempt back, and report that the joint
+                was loose, or the seam was in the wrong place, or there was a blob on it.</p>
+            <p>People worry about the day AI gets itself a robot body. I don't think it's in any hurry.
+                It already has a man who gets up and goes to the printer when a screen tells him to.</p>
+            <p>The stand on sale is experiment 93 in my print log. Experiment 98 is in the queue as I write
+                this. It concerns the back of the stand, which nobody but me will ever look at.</p>
+            <p>If you'd rather skip to the end, you can buy one from
                 <a href="https://fabavista.com/p/desk-stand-case-waveshare-esp32-s3-touch-lcd-7">Fabavista</a>,
                 my 3D-printing studio, for &pound;30. It ships within the UK, and to the USA and Canada.
                 There's also a
                 <a href="https://fabavista.com/p/wall-mount-case-waveshare-esp32-s3-touch-lcd-7">wall-mount case</a>
                 if your desk is already full of screens.</p>
-            <p>And if you have your own printer, fine. I'm sure it'll only take you 92 attempts :-)</p>
+            <p>And if you have your own printer and fancy designing one yourself, good luck. I'll see you at
+                experiment 93 :-)</p>
 
             <h2>So</h2>
             <p>If you run more than a couple of Claude Code sessions at once, how do you keep track of them?
                 I'd genuinely like to know if there's a better answer than a Star Trek prop on my desk.</p>
+            <p>Anyway, I have to go. The drawing room is ringing.</p>
 
             <p class="small">The Waveshare link above is an Amazon affiliate link: as an Amazon Associate I earn
                 from qualifying purchases. LCARS is the fictional computer interface of Star Trek; Agent Control
