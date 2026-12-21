@@ -82,31 +82,42 @@
             .stage {
                 background: #000;
                 color: #e4dfd6;
-                padding-bottom: 60px;
+                padding: 34px 0 60px;
             }
             .stage .wrap {
                 width: min(1080px, 100% - 2 * var(--gutter));
                 margin-inline: auto;
             }
+            /* My name and the date ride in the upright, in black, where two of its code numbers were: the name at the
+               foot of the top block, the date at the head of the elbow. */
+            .me,
+            .dateline {
+                position: absolute;
+                left: 13px;
+                color: #000;
+                font: 700 1.04rem/1.12 var(--device);
+                letter-spacing: 0.02em;
+                text-transform: uppercase;
+            }
             .me {
-                display: inline-flex;
-                align-items: center;
-                gap: 12px;
-                margin: 22px 0 26px;
-                color: #fff;
-                font-weight: 600;
-                font-size: 1.05rem;
-                line-height: 1.2;
+                bottom: 10px;
+                display: grid;
+                gap: 9px;
                 text-decoration: none;
             }
             .me img {
-                width: 42px;
-                height: 42px;
+                width: 46px;
+                height: 46px;
                 border-radius: 50%;
             }
             .me:hover span {
                 text-decoration: underline;
                 text-underline-offset: 3px;
+            }
+            .dateline {
+                top: 11px;
+                right: 6px;
+                font-size: 0.96rem; /* the largest at which the date stays on one line of the upright */
             }
             /* The frame, after the panels on the Enterprise-D (proportions measured from one): two elbows that meet,
                an upright of flat-ended blocks carrying code numbers, two bars with a stepped notch that run to a
@@ -283,13 +294,6 @@
                 max-width: 35em;
                 font-size: clamp(1.12rem, 2vw, 1.36rem);
                 line-height: 1.52;
-            }
-            .dateline {
-                margin: 1.1em 0 0;
-                color: var(--tan);
-                font: 700 1.02rem/1.2 var(--device);
-                letter-spacing: 0.07em;
-                text-transform: uppercase;
             }
             /* The film is the panel's display: square, in a thin outline, with its name in gold beneath on the right. */
             .stage figure {
@@ -500,6 +504,18 @@
                 .rail b {
                     left: 9px;
                 }
+                .me,
+                .dateline {
+                    left: 9px;
+                    font-size: 0.88rem;
+                }
+                .me {
+                    gap: 7px;
+                }
+                .me img {
+                    width: 36px;
+                    height: 36px;
+                }
                 .stage .label {
                     font-size: 1.3rem;
                 }
@@ -520,6 +536,34 @@
                 .lcars b {
                     display: none; /* the code numbers need a wider upright than a phone has */
                 }
+                /* Nor is there room in it for a name or a date: the name goes above the frame in white, the date
+                   under the opening words in gold. */
+                .me {
+                    left: 0;
+                    bottom: calc(100% + 26px);
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    color: #fff;
+                    font: 600 1.05rem/1.2 var(--mine);
+                    letter-spacing: 0;
+                    text-transform: none;
+                    white-space: nowrap;
+                }
+                .me img {
+                    width: 42px;
+                    height: 42px;
+                }
+                .dateline {
+                    top: auto;
+                    right: auto;
+                    bottom: calc(var(--bar) + var(--split) + 22px);
+                    left: calc(100% + var(--inset));
+                    color: var(--tan);
+                    font-size: 1.02rem;
+                    letter-spacing: 0.07em;
+                    white-space: nowrap;
+                }
                 .bar {
                     gap: 3px;
                 }
@@ -535,13 +579,13 @@
                     height: 3px;
                 }
                 .upper {
-                    padding-bottom: calc(var(--bar) + var(--split) + 22px);
+                    padding-bottom: calc(var(--bar) + var(--split) + 22px + 1.65rem); /* the 1.65rem is the date's line */
                 }
                 .lower {
                     padding-top: calc(var(--bar) + 34px);
                 }
                 .stage {
-                    padding-bottom: 40px;
+                    padding: 90px 0 40px; /* the 90px holds my name, above the frame */
                 }
                 .stage figure {
                     grid-template-columns: minmax(0, 1fr);
@@ -579,21 +623,21 @@
     <body>
         <header class="stage">
             <div class="wrap">
-                <a class="me" href="https://chrisbeach.co.uk/">
-                    <img src="../img/chrisbeach.png" width="42" height="42" alt="" />
-                    <span>Chris Beach</span>
-                </a>
                 <div class="lcars">
-                    <div class="rail up" aria-hidden="true">
-                        <i class="rose" style="flex: 94"><b>090-089</b></i>
-                        <i class="elbow tan" style="flex: 148"><b>007-800480</b></i>
+                    <div class="rail up">
+                        <i class="rose" style="flex: 94">
+                            <a class="me" href="https://chrisbeach.co.uk/">
+                                <img src="../img/chrisbeach.png" width="46" height="46" alt="" />
+                                <span>Chris Beach</span>
+                            </a>
+                        </i>
+                        <i class="elbow tan" style="flex: 148"><time class="dateline" datetime="2026-12-21">21 December 2026</time></i>
                     </div>
                     <div class="upper">
                         <h1>A touchscreen remote control for Claude agents</h1>
                         <p class="lede">In case anyone reads this on Hacker News: yes, I know. Obviously-autistic man with too many AI agents
-                            built a gadget to keep track of his AI agents, and got the agents to build it.</p>
+                            wanted a gadget to keep track of his AI agents, and got the agents to build it.</p>
                         <p class="lede">Bear with me...</p>
-                        <p class="dateline"><time datetime="2026-12-21">21 December 2026</time></p>
                     </div>
                     <div class="bar up tan" aria-hidden="true">
                         <i class="run"></i><i class="blk"></i>
@@ -617,7 +661,7 @@
                                 <source src="video/real.mp4" type="video/mp4" />
                             </video>
                             <p class="label">Agent Control WS7-D1</p>
-                            <figcaption>The real one, on my desk. A session asks a question, so the frame turns amber and its row says what it wants.
+                            <figcaption>A session asks a question, so the frame turns amber and its row says what it wants.
                                 I tap the row and that session’s terminal comes to the front on the monitor.
                                 The lights in the rim follow the counts: blue for working, green for done.</figcaption>
                         </figure>
