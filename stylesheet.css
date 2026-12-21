@@ -40,6 +40,12 @@ td {
     display: block;
     line-height: 3ex;
 }
+h2 {
+    margin: 0;
+    font-size: 20pt;
+    font-weight: 300;
+    line-height: 1.2;
+}
 .me .icon {
     width: 60px;
     height: 60px;
