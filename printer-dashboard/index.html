@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>I put a hologram inside my 3D printer</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="author" content="Chris Beach" />
+        <meta name="theme-color" content="#000000" />
+        <meta name="description" content="An open-source LCARS-style wall dashboard for a Bambu Lab 3D printer. It draws the finished part over the live chamber camera, and turns the progress bar into a heat map of the layers." />
+        <meta property="og:title" content="I put a hologram inside my 3D printer" />
+        <meta property="og:description" content="An open-source wall dashboard for a Bambu Lab 3D printer, with the finished part drawn over the live chamber camera." />
+        <meta property="og:image" content="https://chrisbeach.co.uk/printer-dashboard/video/live.jpg" />
+        <link rel="stylesheet" type="text/css" href="../lib/post.css?v=1" />
+        <style>
+            /* This post's own: the printer screen's green in the frame and the title. */
+            :root { --green: #8fe388; }
+            .green { --c: #40663d; }
+            h1, .stage .label { color: var(--green); }
+            .pills a { background: var(--green); }
+            figure img.panel { background: #000; padding: 14px; }
+        </style>
+    </head>
+    <body>
+        <header class="stage">
+            <div class="wrap">
+                <div class="lcars">
+                    <div class="rail up">
+                        <i class="rose" style="flex: 94">
+                            <a class="me" href="../">
+                                <img src="../img/chrisbeach.png" width="46" height="46" alt="" />
+                                <span>Chris Beach</span>
+                            </a>
+                        </i>
+                        <i class="elbow green" style="flex: 148"></i>
+                    </div>
+                    <div class="upper">
+                        <h1>I put a hologram inside my 3D printer</h1>
+                        <p class="lede">It’s the finished part, drawn in green light over the live camera, standing where the
+                            printer is about to build it.</p>
+                        <p class="lede">It’s part of an open-source wall dashboard I built for my Bambu Lab H2S.</p>
+                    </div>
+                    <div class="bar up green">
+                        <i class="run"></i><i class="blk"></i>
+                        <span class="tail"><i class="notch"></i><i class="end"><time class="dateline" datetime="2026-12-22">22 December 2026</time></i></span>
+                    </div>
+                    <div class="rail down">
+                        <i class="elbow lav" style="flex: 236"><a class="go" href="https://github.com/chrisbeach/3dprinter-dashboard" aria-label="Code on GitHub"><b>Code</b></a></i>
+                        <i class="green" style="flex: 93"></i>
+                        <i class="rose" style="flex: 203"></i>
+                    </div>
+                    <div class="bar down lav" aria-hidden="true">
+                        <i class="run"></i><i class="blk"></i>
+                        <span class="tail"><i class="notch"></i><i class="end"></i></span>
+                    </div>
+                    <div class="lower">
+                        <figure>
+                            <video autoplay loop muted playsinline preload="metadata" poster="https://video.chrisbeach.co.uk/printer-dashboard/live.jpg?v=1" width="1920" height="1080"
+                                   aria-label="The dashboard: live video of the print head at work, with the unprinted part of the job drawn over it in green, beside the job's progress, settings and filament">
+                                <source src="https://video.chrisbeach.co.uk/printer-dashboard/live.mp4?v=1" type="video/mp4" />
+                                <source src="video/live.mp4" type="video/mp4" />
+                            </video>
+                            <p class="label">3D Printer Dashboard</p>
+                            <figcaption>The camera footage and the hologram are from a real print. The job name and the readings around them
+                                are sample data.</figcaption>
+                        </figure>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <main>
+            <h2>The problem</h2>
+            <p>My 3D printer has a camera inside, so I can watch a print from my desk. For most
+                of that time, what I’m watching is the bottom third of something, and it’s hard to tell what it will become.</p>
+            <p>There’s a percentage too, but a percentage doesn’t tell you what the thing is going to look like, whether
+                there’s enough filament left to finish it, or why the last four layers took as long as the forty before them.</p>
+            <p>So I gave the printer a proper screen. It runs in a browser, on the 49-inch monitor in my workshop, in the
+                style of LCARS, the computers in Star Trek. It’s the same style as <a href="../agent-control/">my remote control for Claude agents</a>.</p>
+
+            <h2>The hologram</h2>
+            <p>Before anything is printed, the slicer turns the model into g-code: a long list of every move the nozzle
+                will make. So the shape of the finished part is already in there, wall by wall. The dashboard reads the
+                outer walls out of that file and draws them over the video.</p>
+
+            <figure class="wide">
+                <video autoplay loop muted playsinline preload="metadata" poster="https://video.chrisbeach.co.uk/printer-dashboard/hologram.jpg?v=1" width="1116" height="780"
+                       aria-label="Close-up: a dark tray on the plate, its unprinted walls standing above it as a green wire mesh, with its width, depth and height marked in millimetres">
+                    <source src="https://video.chrisbeach.co.uk/printer-dashboard/hologram.mp4?v=1" type="video/mp4" />
+                    <source src="video/hologram.mp4" type="video/mp4" />
+                </video>
+                <figcaption>Layer 48. The dark plastic is real, and everything green is still to come. The bright line is the layer being printed.</figcaption>
+            </figure>
+
+            <p>What’s still to print is a glowing mesh, ruled every 10&nbsp;mm. What’s already printed fades to a ghost,
+                so you see the real plastic instead. The part’s width, depth and height are drawn on as dimension lines. And
+                every few seconds a band of light sweeps up through it, which is purely for looks.</p>
+
+            <h2>Getting it to line up</h2>
+            <p>This was the hard part. The camera is a fisheye, tucked low in the front-left corner, so straight walls
+                come out curved. And it isn’t the camera that moves, it’s the plate, which drops by one layer at a time as the
+                print grows.</p>
+            <p>So the drawing goes through a mathematical model of that particular lens, fitted to 14 frames of a real print
+                as the plate dropped from 17 to 91&nbsp;mm. An early fit looked convincing but made everything about 5% too
+                narrow, because the edges it was matching were nearly all horizontal, and a horizontal edge tells you very
+                little about width. Adding the sides of the part fixed it. The traced edges now land within 0.5 to 3.4 pixels, on
+                average, in a picture 1,680 pixels wide.</p>
+            <p>Then there was the ending. When a print finishes, the printer lowers the plate, and the hologram stayed
+                behind, hanging in mid-air. The printer doesn’t report the height of its plate. But
+                it does report its heaters, and the g-code switches those off at known points on the way down. So the page
+                watches for the bed and the nozzle being turned off, and works out from that where the plate has gone.</p>
+
+            <h2>The layer heat map</h2>
+            <p>Layers don’t all take the same time. A solid floor can take minutes, and a thin wall takes seconds. So the
+                progress bar is drawn to scale: its length is the job’s time, and each layer gets the width it will really take.
+                Slow layers are red and quick ones are green.</p>
+
+            <figure>
+                <img class="panel" src="img/heat-map.png" width="1240" height="460" loading="lazy"
+                     alt="25 percent, 2 hours 4 minutes remaining. The bar below starts with three wide red blocks numbered 1, 2 and 3, then runs green to layer 260 with a short red stretch near the end" />
+                <figcaption>Three slow floor layers, then a long quick stretch, then a few solid layers near the top. The white line is now.</figcaption>
+            </figure>
+
+            <p>In that example layer 48 of 286 is 17% of the layers but 25% of the time. The first three layers alone
+                take 18 minutes, as long as the next 45.</p>
+            <p>The colours are relative to the job, so a big slow print isn’t simply red from end to end. And if the layers
+                all take about the same time, it stays one colour, so small differences aren’t exaggerated.</p>
+
+            <h2>Will the filament last?</h2>
+            <p>The same file says how many grams each layer uses, and the printer’s filament changer estimates how much is left
+                on each spool. Put those together and the dashboard can say when a spool will run out, and mark the spot on the bar.</p>
+
+            <figure>
+                <img class="panel" src="img/spool.png" width="1240" height="528" loading="lazy"
+                     alt="The same bar with a red mark at about layer 175 and everything after it tinted red. Below, the spool in slot 2 is ringed in red" />
+                <figcaption>Slot 2 will run out at about layer 175.</figcaption>
+            </figure>
+
+            <p>It’s only as good as the printer’s estimate, mind. On its first real job it announced, in red, that a spool was about to
+                run out. The printer had that spool down as 0% left. When I last looked, it had fed the job to 87%.</p>
+
+            <h2>The smaller things</h2>
+            <p>The camera zooms in on small parts, up to 2.5 times. The gauges sit along the bottom for a wide part and
+                move to the side for a tall one, so they never cover what you’re looking at.</p>
+            <p>When the print ends, it tells you how long until the plate is cool enough to take the part off. It works that
+                out from how fast the bed is cooling (Newton’s law of cooling).</p>
+            <p>And when something goes wrong, it shows the fault in Bambu’s own words, worst first, instead of a
+                sixteen-digit code.</p>
+
+            <h2>How it works</h2>
+            <p>A small Python service talks to the printer over your own network and passes the camera on through
+                <a href="https://github.com/AlexxIT/go2rtc">go2rtc</a>. The page is plain JavaScript with
+                <a href="https://threejs.org">three.js</a> for the hologram, and no build step. It only ever reads: the one
+                message it sends the printer is a request for a status report.</p>
+            <p>The printer won’t hand over the g-code, so a second script sits next to Bambu Studio and sends the
+                dashboard a copy of each job. Without it you still get the camera, the temperatures and the progress,
+                but no hologram and no heat map.</p>
+            <p>One warning: I’ve only tested it on the H2S, because that’s the printer I have. On another model the hologram would
+                need the camera fitting again. The tools for that are in the repository.</p>
+            <p>The code is on GitHub under Apache 2.0:
+                <a href="https://github.com/chrisbeach/3dprinter-dashboard">github.com/chrisbeach/3dprinter-dashboard</a>.</p>
+
+            <h2>So</h2>
+            <p>If you have a different Bambu printer and an evening to spare, I’d like to know how far off the hologram is.</p>
+        </main>
+        <footer class="signoff">
+            <div class="wrap">
+                <div class="author">
+                    <img src="../img/chrisbeach.png" width="78" height="78" alt="" />
+                    <p><strong>Chris Beach</strong>
+                        I’m a software engineer. The rest of what I make is at
+                        <a href="../">chrisbeach.co.uk</a>.</p>
+                </div>
+                <ul class="pills">
+                    <li><a href="https://github.com/chrisbeach/3dprinter-dashboard">The code on GitHub</a></li>
+                </ul>
+                <p class="small">An independent project, not affiliated with or endorsed by Bambu Lab. LCARS is the fictional computer
+                interface of Star Trek; this is a fan-style homage, not affiliated with or endorsed by its owners.</p>
+            </div>
+            <div class="endbar" aria-hidden="true"><i class="lav"></i><i class="rose"></i><i class="green" style="flex: 1"></i></div>
+        </footer>
+        <script>
+            // Someone who has asked for less motion gets the films still, with controls to play them.
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                document.querySelectorAll("video").forEach(function (film) {
+                    film.removeAttribute("autoplay");
+                    film.pause();
+                    film.controls = true;
+                });
+            }
+            // Visitor counts, on my own Matomo. No cookies.
+            var _paq = window._paq = window._paq || [];
+            _paq.push(["disableCookies"]);
+            _paq.push(["setTrackerUrl", "https://analytics.caption.me/matomo.php"]);
+            _paq.push(["setSiteId", "4"]);
+            _paq.push(["enableHeartBeatTimer"]);
+            _paq.push(["enableLinkTracking"]);
+            _paq.push(["trackPageView"]);
+        </script>
+        <script async src="https://analytics.caption.me/matomo.js"></script>
+    </body>
+</html>
